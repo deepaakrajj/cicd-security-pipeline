@@ -33,7 +33,7 @@ Each scan runs in parallel after the build/test stage passes. Deployment only ru
 
 I deliberately pinned an old Flask version (`2.2.2`) in `requirements.txt` so the dependency scanner would have something real to catch. When I ran the test suite locally, it failed immediately — not from a security issue, but because that Flask version depends on an older Werkzeug API (`url_quote`) that was removed in the Werkzeug version installed by default. The app literally couldn't start.
 
-This is a good example of why dependency pinning matters for reasons beyond security: an outdated pin doesn't just carry known vulnerabilities, it can break compatibility with everything else in the stack. Fix was pinning `Werkzeug==2.2.2` alongside it so the versions match what Flask 2.2.2 actually expects. Flask itself stays outdated on purpose — that's the intentional vulnerability the dependency scan is meant to catch.
+This is a good example of why dependency pinning matters for reasons beyond security: an outdated pin doesn't just carry known vulnerabilities, it can break compatibility with everything else in the stack. Fix was pinning `Werkzeug==2.2.2` alongside it so the versions match what Flask 2.2.2 actually expects. I kept Flask at 2.2.2 at this stage so the dependency scan had a real vulnerability to catch. Both packages were later upgraded to 3.0.3 (see "Vulnerability found and fixed" below).
 
 ## Project structure
 
@@ -42,7 +42,7 @@ This is a good example of why dependency pinning matters for reasons beyond secu
 ├── .github/workflows/pipeline.yml   # the pipeline itself
 ├── app/main.py                      # small Flask to-do API (the target being protected)
 ├── tests/test_main.py               # unit tests run before any security scan
-└── requirements.txt                 # dependencies, including one intentionally outdated
+└── requirements.txt                 # dependencies (Flask and Werkzeug upgraded to 3.0.3 after the scan)
 ```
 
 ## Vulnerability found and fixed
